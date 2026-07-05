@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduGenie - AI Educational Hub</title>
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="/static/style.css">
+    <!-- Marked.js for rendering markdown output -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div>
+                <div class="logo-container">
+                    <div class="logo-icon">
+                        <!-- Magic Wand SVG -->
+                        <svg viewBox="0 0 24 24">
+                            <path d="M7.5 5.6L10 7 8.6 4.5 10 2 7.5 3.4 5 2l1.4 2.5L5 7zm12 9.8l-2.5-1.4 1.4 2.5-1.4 2.5 2.5-1.4 2.5 1.4-1.4-2.5 1.4-2.5zM20 2l-1.4 2.5L16 2l1.4 2.5L16 7l2.5-1.4L20 7l-1.4-2.5zm-3.2 9.2l1.4 1.4-12 12-1.4-1.4z"/>
+                        </svg>
+                    </div>
+                    <span class="logo-text">EduGenie</span>
+                </div>
+
+                <nav class="sidebar-nav">
+                    <a class="nav-item active" onclick="switchView('qa-view', this)">
+                        <!-- QA Icon -->
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span>Q&A Assistant</span>
+                    </a>
+                    <a class="nav-item" onclick="switchView('explain-view', this)">
+                        <!-- Explain Icon -->
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                        </svg>
+                        <span>Concept Explainer</span>
+                    </a>
+                    <a class="nav-item" onclick="switchView('quiz-view', this)">
+                        <!-- Quiz Icon -->
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                        </svg>
+                        <span>Quiz Generator</span>
+                    </a>
+                    <a class="nav-item" onclick="switchView('summarize-view', this)">
+                        <!-- Summarize Icon -->
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"></path>
+                        </svg>
+                        <span>Smart Summarizer</span>
+                    </a>
+                    <a class="nav-item" onclick="switchView('learn-view', this)">
+                        <!-- Roadmap Icon -->
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path>
+                        </svg>
+                        <span>Learning Path</span>
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Model Status Display Widget -->
+            <div class="sidebar-footer">
+                <div class="status-badge">
+                    <span id="lamini-dot" class="status-dot loading"></span>
+                    <span id="lamini-text">LaMini: Checking...</span>
+                </div>
+                <div class="status-badge">
+                    <span class="status-dot {% if gemini_configured %}active{% else %}inactive{% endif %}"></span>
+                    <span>Gemini API: {% if gemini_configured %}Ready{% else %}Missing Key{% endif %}</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            
+            <!-- Warning Alert for Missing API Key -->
+            {% if not gemini_configured %}
+            <div class="info-banner danger-banner">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                </svg>
+                <div>
+                    <strong>Gemini API Key Missing!</strong> Please set the <code>GEMINI_API_KEY</code> environment variable in a <code>.env</code> file or on your system to enable the AI services.
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- ================= Q&A ASSISTANT VIEW ================= -->
+            <section id="qa-view" class="view-section active">
+                <div class="top-header">
+                    <div class="page-title">
+                        <h1>Q&A Assistant</h1>
+                        <p>Ask complex academic questions and get detailed, structured explanations.</p>
+                    </div>
+                </div>
+                <div class="panel-grid">
+                    <div class="glass-card">
+                        <form id="qa-form" onsubmit="handleQA(event)">
+                            <div class="form-group">
+                                <label for="qa-question">Your Question</label>
+                                <textarea id="qa-question" class="form-textarea" placeholder="e.g. Why is the sky blue, and how does Rayleigh scattering work?" required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="qa-context">Context / Topic (Optional)</label>
+                                <input type="text" id="qa-context" class="form-input" placeholder="e.g. Physics, Middle School Science">
+                            </div>
+                            <button type="submit" class="btn btn-primary" id="qa-btn">
+                                <span>Get Answer</span>
+                            </button>
+                        </form>
+                    </div>
+                    <div class="glass-card response-container">
+                        <div class="response-header">
+                            <div class="response-title">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364.364l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                                </svg>
+                                Answer Details
+                            </div>
+                            <span class="source-tag gemini">Gemini 1.5 Pro</span>
+                        </div>
+                        <div class="response-content-wrapper">
+                            <div id="qa-output" class="response-content">
+                                <div class="empty-state">
+                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                                    </svg>
+                                    <h3>Awaiting your question</h3>
+                                    <p>Fill out the query on the left to consult EduGenie.</p>
+                                </div>
+                            </div>
+                            <div id="qa-loader" class="loading-overlay">
+                                <div class="shimmer-spinner"><div></div><div></div><div></div></div>
+                                <p>EduGenie is thinking...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= CONCEPT EXPLAINER VIEW ================= -->
+            <section id="explain-view" class="view-section">
+                <div class="top-header">
+                    <div class="page-title">
+                        <h1>Concept Explainer</h1>
+                        <p>Receive simplified, intuitive explanations powered by local LLM technology.</p>
+                    </div>
+                </div>
+                <div class="panel-grid">
+                    <div class="glass-card">
+                        <!-- LaMini Loading Status Banner inside Form Card -->
+                        <div id="lamini-explain-banner" class="info-banner info-banner-blue">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <span id="lamini-explain-text">Checking local AI model status...</span>
+                        </div>
+
+                        <form id="explain-form" onsubmit="handleExplain(event)">
+                            <div class="form-group">
+                                <label for="explain-concept">Concept / Term</label>
+                                <input type="text" id="explain-concept" class="form-input" placeholder="e.g. Photosynthesis, Binary Search, Inflation" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="explain-depth">Explanation Depth</label>
+                                <select id="explain-depth" class="form-select">
+                                    <option value="brief">Brief & Direct (Overview)</option>
+                                    <option value="medium" selected>Standard (Analogy & Detail)</option>
+                                    <option value="in-depth">In-depth (Comprehensive Breakdown)</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary" id="explain-btn">
+                                <span>Explain Concept</span>
+                            </button>
+                        </form>
+                    </div>
+                    <div class="glass-card response-container">
+                        <div class="response-header">
+                            <div class="response-title">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                                </svg>
+                                Explanation
+                            </div>
+                            <span id="explain-source-badge" class="source-tag">Pending</span>
+                        </div>
+                        <div class="response-content-wrapper">
+                            <div id="explain-output" class="response-content">
+                                <div class="empty-state">
+                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364.364l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                                    </svg>
+                                    <h3>Awaiting Concept</h3>
+                                    <p>Enter a topic to get a structured explanation from our engine.</p>
+                                </div>
+                            </div>
+                            <div id="explain-loader" class="loading-overlay">
+                                <div class="shimmer-spinner"><div></div><div></div><div></div></div>
+                                <p id="explain-loader-text">Loading local AI generator...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= QUIZ GENERATOR VIEW ================= -->
+            <section id="quiz-view" class="view-section">
+                <div class="top-header">
+                    <div class="page-title">
+                        <h1>Quiz Generator</h1>
+                        <p>Generate interactive assessments to test your knowledge on any topic.</p>
+                    </div>
+                </div>
+                <div class="panel-grid">
+                    <div class="glass-card">
+                        <form id="quiz-form" onsubmit="handleQuiz(event)">
+                            <div class="form-group">
+                                <label for="quiz-topic">Quiz Topic</label>
+                                <input type="text" id="quiz-topic" class="form-input" placeholder="e.g. French Revolution, Cellular Respiration" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="quiz-difficulty">Difficulty</label>
+                                <select id="quiz-difficulty" class="form-select">
+                                    <option value="easy">Easy (Fundamentals)</option>
+                                    <option value="medium" selected>Medium (Standard Evaluation)</option>
+                                    <option value="hard">Hard (Advanced Masterclass)</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary" id="quiz-btn">
+                                <span>Generate 3 MCQs</span>
+                            </button>
+                        </form>
+                    </div>
+                    <div class="glass-card response-container">
+                        <div class="response-header">
+                            <div class="response-title">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                                </svg>
+                                Assessment Portal
+                            </div>
+                            <span class="source-tag gemini">Gemini 1.5 Pro</span>
+                        </div>
+                        <div class="response-content-wrapper">
+                            <div id="quiz-output" class="response-content">
+                                <div class="empty-state">
+                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                                    </svg>
+                                    <h3>Quiz is empty</h3>
+                                    <p>Fill in a topic and hit generate to construct an interactive quiz.</p>
+                                </div>
+                            </div>
+                            <div id="quiz-loader" class="loading-overlay">
+                                <div class="shimmer-spinner"><div></div><div></div><div></div></div>
+                                <p>Creating custom questions...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= SMART SUMMARIZER VIEW ================= -->
+            <section id="summarize-view" class="view-section">
+                <div class="top-header">
+                    <div class="page-title">
+                        <h1>Smart Summarizer</h1>
+                        <p>Condense lengthy articles, notes, or essays into structured summaries.</p>
+                    </div>
+                </div>
+                <div class="panel-grid">
+                    <div class="glass-card">
+                        <form id="summarize-form" onsubmit="handleSummarize(event)">
+                            <div class="form-group">
+                                <label for="summarize-text">Source Text</label>
+                                <textarea id="summarize-text" class="form-textarea" placeholder="Paste your educational text or study material here..." style="min-height: 250px;" required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="summarize-length">Summary Format</label>
+                                <select id="summarize-length" class="form-select">
+                                    <option value="short">Short Summary (1-2 sentences)</option>
+                                    <option value="medium" selected>Standard Summary (1-2 paragraphs)</option>
+                                    <option value="detailed">Detailed Analysis (Detailed breakdown)</option>
+                                    <option value="bullets">Key Bullet Points</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary" id="summarize-btn">
+                                <span>Summarize Text</span>
+                            </button>
+                        </form>
+                    </div>
+                    <div class="glass-card response-container">
+                        <div class="response-header">
+                            <div class="response-title">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                                Summary Details
+                            </div>
+                            <span class="source-tag gemini">Gemini 1.5 Pro</span>
+                        </div>
+                        <div class="response-content-wrapper">
+                            <div id="summarize-output" class="response-content">
+                                <div class="empty-state">
+                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
+                                    </svg>
+                                    <h3>Awaiting Content</h3>
+                                    <p>Insert text on the left to compress it into a digest.</p>
+                                </div>
+                            </div>
+                            <div id="summarize-loader" class="loading-overlay">
+                                <div class="shimmer-spinner"><div></div><div></div><div></div></div>
+                                <p>EduGenie is summarizing...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= PERSONALIZED LEARNING PATH VIEW ================= -->
+            <section id="learn-view" class="view-section">
+                <div class="top-header">
+                    <div class="page-title">
+                        <h1>Personalized Learning Path</h1>
+                        <p>Generate a customized educational curriculum designed around your personal parameters.</p>
+                    </div>
+                </div>
+                <div class="panel-grid">
+                    <div class="glass-card">
+                        <form id="learn-form" onsubmit="handleLearn(event)">
+                            <div class="form-group">
+                                <label for="learn-topic">Topic to Master</label>
+                                <input type="text" id="learn-topic" class="form-input" placeholder="e.g. Modern Web Development, Linear Algebra" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="learn-level">Current Skill Level</label>
+                                <select id="learn-level" class="form-select">
+                                    <option value="beginner" selected>Beginner (No prior exposure)</option>
+                                    <option value="intermediate">Intermediate (Some baseline understanding)</option>
+                                    <option value="advanced">Advanced (Deepen mastery & focus areas)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="learn-commitment">Daily Commitment</label>
+                                <select id="learn-commitment" class="form-select">
+                                    <option value="15-30 mins/day">15-30 mins/day (Micro-learning)</option>
+                                    <option value="1 hour/day" selected>1 hour/day (Steady study)</option>
+                                    <option value="2+ hours/day">2+ hours/day (Immersive sprint)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="learn-goals">Specific Goals / Context (Optional)</label>
+                                <input type="text" id="learn-goals" class="form-input" placeholder="e.g. Pass exam, build custom app">
+                            </div>
+                            <button type="submit" class="btn btn-primary" id="learn-btn">
+                                <span>Create My Roadmap</span>
+                            </button>
+                        </form>
+                    </div>
+                    <div class="glass-card response-container">
+                        <div class="response-header">
+                            <div class="response-title">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path>
+                                </svg>
+                                Tailored Curriculum Roadmap
+                            </div>
+                            <span class="source-tag gemini">Gemini 1.5 Pro</span>
+                        </div>
+                        <div class="response-content-wrapper">
+                            <div id="learn-output" class="response-content">
+                                <div class="empty-state">
+                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8Vc0-1.657-1.343-3-3-3S6 6.343 6 8M9 20h6M4 18c0-2.21 3.582-4 8-4s8 1.79 8 4M12 11a3 3 0 100-6 3 3 0 000 6z"></path>
+                                    </svg>
+                                    <h3>Roadmap is uncompiled</h3>
+                                    <p>Fill out the profile on the left to map your educational path.</p>
+                                </div>
+                            </div>
+                            <div id="learn-loader" class="loading-overlay">
+                                <div class="shimmer-spinner"><div></div><div></div><div></div></div>
+                                <p>Mapping your path to mastery...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Interface Controller Logic -->
+    <script>
+        // Store current quiz data to evaluate scores interactively
+        let currentQuizData = null;
+        let selectedAnswers = {};
+
+        // Configure markdown renderer
+        marked.setOptions({
+            breaks: true,
+            gfm: true
+        });
+
+        // Switch View controller
+        function switchView(viewId, navElement) {
+            // Deactivate all sections
+            document.querySelectorAll('.view-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            // Deactivate all nav links
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            // Activate target view
+            document.getElementById(viewId).classList.add('active');
+            // Activate current nav link
+            navElement.classList.add('active');
+        }
+
+        // Live Local Model Status Poller
+        async function checkModelStatus() {
+            try {
+                const response = await fetch('/model-status');
+                const data = await response.json();
+                
+                const dot = document.getElementById('lamini-dot');
+                const text = document.getElementById('lamini-text');
+                const formText = document.getElementById('lamini-explain-text');
+                const formBanner = document.getElementById('lamini-explain-banner');
+                
+                // Update Classes and text based on state
+                if (data.status === 'loaded') {
+                    dot.className = 'status-dot active';
+                    text.innerText = 'LaMini: Ready (Local)';
+                    
+                    formBanner.className = 'info-banner info-banner-blue';
+                    formText.innerHTML = '<strong>Local AI Ready!</strong> Concept Explainer is running locally on your device via <code>LaMini-Flan-T5-783M</code>.';
+                } else if (data.status === 'loading') {
+                    dot.className = 'status-dot loading';
+                    text.innerText = 'LaMini: Loading...';
+                    
+                    formBanner.className = 'info-banner warning-banner';
+                    formBanner.style.background = 'rgba(245, 158, 11, 0.08)';
+                    formBanner.style.borderColor = 'rgba(245, 158, 11, 0.2)';
+                    formBanner.style.color = '#fde68a';
+                    formText.innerHTML = '<strong>Downloading Model (~3GB)...</strong> The concept explainer is loading locally. Explaining now will use <code>Gemini 1.5 Pro</code> cloud fallback instead.';
+                } else {
+                    dot.className = 'status-dot inactive';
+                    text.innerText = 'LaMini: Using Fallback';
+                    
+                    formBanner.className = 'info-banner danger-banner';
+                    formText.innerHTML = '<strong>Local Model Offline.</strong> Explanations will run in the cloud using the <code>Gemini 1.5 Pro</code> API fallback system.';
+                }
+            } catch (err) {
+                console.error("Failed to connect to model status service:", err);
+            }
+        }
+
+        // Start Polling every 7 seconds
+        setInterval(checkModelStatus, 7000);
+        checkModelStatus(); // Initial call
+
+        // Helper to control API state loading UI
+        function toggleLoading(viewPrefix, isLoading) {
+            const output = document.getElementById(`${viewPrefix}-output`);
+            const loader = document.getElementById(`${viewPrefix}-loader`);
+            const btn = document.getElementById(`${viewPrefix}-btn`);
+            
+            if (isLoading) {
+                output.style.display = 'none';
+                loader.style.display = 'flex';
+                btn.disabled = true;
+                btn.style.opacity = '0.7';
+            } else {
+                output.style.display = 'block';
+                loader.style.display = 'none';
+                btn.disabled = false;
+                btn.style.opacity = '1';
+            }
+        }
+
+        // 1. QUESTION ANSWERING HANDLER
+        async function handleQA(event) {
+            event.preventDefault();
+            const question = document.getElementById('qa-question').value;
+            const context = document.getElementById('qa-context').value;
+            
+            toggleLoading('qa', true);
+            try {
+                const response = await fetch('/qa', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question, context })
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('qa-output').innerHTML = marked.parse(data.answer);
+                } else {
+                    document.getElementById('qa-output').innerHTML = `<p style="color:var(--danger)">${data.answer || 'An error occurred.'}</p>`;
+                }
+            } catch (err) {
+                document.getElementById('qa-output').innerHTML = `<p style="color:var(--danger)">Network error: ${err.message}</p>`;
+            } finally {
+                toggleLoading('qa', false);
+            }
+        }
+
+        // 2. CONCEPT EXPLAINER HANDLER
+        async function handleExplain(event) {
+            event.preventDefault();
+            const concept = document.getElementById('explain-concept').value;
+            const depth = document.getElementById('explain-depth').value;
+            
+            toggleLoading('explain', true);
+            try {
+                const response = await fetch('/explain', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ concept, depth })
+                });
+                const data = await response.json();
+                
+                const badge = document.getElementById('explain-source-badge');
+                if (data.success) {
+                    // Update model tag source style
+                    if (data.model.includes('Local')) {
+                        badge.className = 'source-tag local';
+                    } else {
+                        badge.className = 'source-tag gemini';
+                    }
+                    badge.innerText = data.model;
+                    
+                    document.getElementById('explain-output').innerHTML = `
+                        ${marked.parse(data.explanation)}
+                        <hr style="border:0; border-top: 1px solid var(--border-color); margin: 1.5rem 0;">
+                        <p style="font-size:0.8rem; color:var(--text-muted); font-style:italic;">${data.note}</p>
+                    `;
+                } else {
+                    badge.className = 'source-tag';
+                    badge.innerText = 'Failed';
+                    document.getElementById('explain-output').innerHTML = `<p style="color:var(--danger)">${data.explanation}</p>`;
+                }
+            } catch (err) {
+                document.getElementById('explain-output').innerHTML = `<p style="color:var(--danger)">Network error: ${err.message}</p>`;
+            } finally {
+                toggleLoading('explain', false);
+            }
+        }
+
+        // 3. QUIZ GENERATOR & EVALUATOR
+        async function handleQuiz(event) {
+            event.preventDefault();
+            const topic = document.getElementById('quiz-topic').value;
+            const difficulty = document.getElementById('quiz-difficulty').value;
+            
+            toggleLoading('quiz', true);
+            selectedAnswers = {};
+            currentQuizData = null;
+            
+            try {
+                const response = await fetch('/quiz', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ topic, difficulty })
+                });
+                const data = await response.json();
+                
+                if (data.success && data.quiz && data.quiz.length > 0) {
+                    currentQuizData = data.quiz;
+                    renderQuiz(data.quiz);
+                } else {
+                    document.getElementById('quiz-output').innerHTML = `<p style="color:var(--danger)">${data.error || 'Failed to generate quiz.'}</p>`;
+                }
+            } catch (err) {
+                document.getElementById('quiz-output').innerHTML = `<p style="color:var(--danger)">Network error: ${err.message}</p>`;
+            } finally {
+                toggleLoading('quiz', false);
+            }
+        }
+
+        function renderQuiz(questions) {
+            let html = `<div class="quiz-wrapper">`;
+            
+            questions.forEach((q, qIndex) => {
+                html += `
+                    <div class="quiz-question-card" id="q-card-${qIndex}">
+                        <div class="quiz-question-text">${qIndex + 1}. ${q.question}</div>
+                        <div class="quiz-options-list">
+                `;
+                
+                q.options.forEach((opt, optIndex) => {
+                    const letters = ['A', 'B', 'C', 'D'];
+                    html += `
+                        <div class="quiz-option" id="q-${qIndex}-opt-${optIndex}" onclick="selectQuizOption(${qIndex}, ${optIndex}, '${opt.replace(/'/g, "\\'")}')">
+                            <span class="quiz-option-letter">${letters[optIndex]}</span>
+                            <span>${opt}</span>
+                        </div>
+                    `;
+                });
+                
+                html += `
+                        </div>
+                        <div class="quiz-explanation" id="q-${qIndex}-exp" style="display:none;"></div>
+                    </div>
+                `;
+            });
+            
+            html += `
+                <button class="btn btn-primary" id="grade-quiz-btn" onclick="gradeQuiz()" style="margin-top: 1rem;">Submit Quiz</button>
+            </div>`;
+            
+            document.getElementById('quiz-output').innerHTML = html;
+        }
+
+        function selectQuizOption(qIndex, optIndex, optionText) {
+            // Check if already graded
+            if (document.getElementById('grade-quiz-btn').disabled) return;
+
+            // Deselect others in this question
+            const questionCard = document.getElementById(`q-card-${qIndex}`);
+            questionCard.querySelectorAll('.quiz-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // Select current
+            document.getElementById(`q-${qIndex}-opt-${optIndex}`).classList.add('selected');
+            selectedAnswers[qIndex] = {
+                text: optionText,
+                index: optIndex
+            };
+        }
+
+        function gradeQuiz() {
+            if (!currentQuizData) return;
+            
+            // Check if all answered
+            const unanswered = [];
+            currentQuizData.forEach((_, index) => {
+                if (selectedAnswers[index] === undefined) {
+                    unanswered.push(index + 1);
+                }
+            });
+            
+            if (unanswered.length > 0) {
+                alert(`Please answer all questions before submitting. Unanswered questions: ${unanswered.join(', ')}`);
+                return;
+            }
+            
+            let correctCount = 0;
+            
+            currentQuizData.forEach((q, qIndex) => {
+                const userSel = selectedAnswers[qIndex];
+                const cleanCorrect = q.correct_answer.trim().toLowerCase();
+                const expBox = document.getElementById(`q-${qIndex}-exp`);
+                
+                let correctOptIndex = -1;
+                
+                // Inspect options to find the index of the correct answer
+                q.options.forEach((opt, optIdx) => {
+                    const cleanOpt = opt.trim().toLowerCase();
+                    if (cleanOpt === cleanCorrect || cleanCorrect.includes(cleanOpt) || cleanOpt.includes(cleanCorrect)) {
+                        correctOptIndex = optIdx;
+                    }
+                });
+                
+                // Show explanations and apply colors
+                expBox.style.display = 'block';
+                expBox.innerHTML = `<strong>Explanation:</strong> ${q.explanation}`;
+                
+                const isCorrect = (userSel.text.trim().toLowerCase() === cleanCorrect || 
+                                   (correctOptIndex !== -1 && userSel.index === correctOptIndex));
+                
+                if (isCorrect) {
+                    correctCount++;
+                    document.getElementById(`q-${qIndex}-opt-${userSel.index}`).classList.add('correct');
+                } else {
+                    document.getElementById(`q-${qIndex}-opt-${userSel.index}`).classList.add('incorrect');
+                    if (correctOptIndex !== -1) {
+                        document.getElementById(`q-${qIndex}-opt-${correctOptIndex}`).classList.add('correct');
+                    }
+                }
+            });
+            
+            // Disable grade button
+            const gradeBtn = document.getElementById('grade-quiz-btn');
+            gradeBtn.disabled = true;
+            gradeBtn.style.opacity = '0.5';
+            gradeBtn.innerText = 'Quiz Submitted';
+            
+            // Render Score Banner
+            const quizContainer = document.querySelector('.quiz-wrapper');
+            const scoreBanner = document.createElement('div');
+            scoreBanner.className = 'quiz-score-banner';
+            scoreBanner.innerHTML = `
+                <span class="quiz-score-text">Assessment Complete</span>
+                <span class="quiz-score-text">Score: <span class="quiz-score-val">${correctCount} / 3</span></span>
+            `;
+            quizContainer.insertBefore(scoreBanner, quizContainer.firstChild);
+            
+            // Scroll results container to top to show score banner
+            document.querySelector('#quiz-view .response-content-wrapper').scrollTop = 0;
+        }
+
+        // 4. SMART SUMMARIZER HANDLER
+        async function handleSummarize(event) {
+            event.preventDefault();
+            const text = document.getElementById('summarize-text').value;
+            const length = document.getElementById('summarize-length').value;
+            
+            toggleLoading('summarize', true);
+            try {
+                const response = await fetch('/summarize', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text, length })
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('summarize-output').innerHTML = marked.parse(data.summary);
+                } else {
+                    document.getElementById('summarize-output').innerHTML = `<p style="color:var(--danger)">${data.error || 'Failed to summarize.'}</p>`;
+                }
+            } catch (err) {
+                document.getElementById('summarize-output').innerHTML = `<p style="color:var(--danger)">Network error: ${err.message}</p>`;
+            } finally {
+                toggleLoading('summarize', false);
+            }
+        }
+
+        // 5. PERSONALIZED ROADMAP RECOMMENDATIONS
+        async function handleLearn(event) {
+            event.preventDefault();
+            const topic = document.getElementById('learn-topic').value;
+            const skill_level = document.getElementById('learn-level').value;
+            const time_commitment = document.getElementById('learn-commitment').value;
+            const goals = document.getElementById('learn-goals').value;
+            
+            toggleLoading('learn', true);
+            try {
+                const response = await fetch('/learn/recommendations', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ topic, skill_level, time_commitment, goals })
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('learn-output').innerHTML = marked.parse(data.recommendations);
+                } else {
+                    document.getElementById('learn-output').innerHTML = `<p style="color:var(--danger)">${data.error || 'Failed to generate recommendations.'}</p>`;
+                }
+            } catch (err) {
+                document.getElementById('learn-output').innerHTML = `<p style="color:var(--danger)">Network error: ${err.message}</p>`;
+            } finally {
+                toggleLoading('learn', false);
+            }
+        }
+    </script>
+</body>
+</html>
